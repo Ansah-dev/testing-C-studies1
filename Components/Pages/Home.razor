@@ -1,0 +1,71 @@
+﻿@page "/"
+@rendermode InteractiveServer
+<div style="background-color: #0000FF; min-height: 100vh; color: white; padding: 50px; text-align: center;">
+    
+    <h1>You want to solve a Quadratic Equation</h1>
+    <p>The Equation is in the form AX² + BX + C = 0</p>
+
+    <div style="display: flex; justify-content: center; gap: 20px; margin: 30px;">
+        <div>
+            <label>Enter A</label><br/>
+            <input type="number" @bind="a" style="width: 60px;" />
+        </div>
+        <div>
+            <label>Enter B</label><br/>
+            <input type="number" @bind="b" style="width: 60px;" />
+        </div>
+        <div>
+            <label>Enter C</label><br/>
+            <input type="number" @bind="c" style="width: 60px;" />
+        </div>
+    </div>
+
+    <div>
+        <button @onclick="CheckNature" style="background-color: cyan; padding: 10px; margin: 10px;">nature of roots</button>
+        <button @onclick="GetRoots" style="background-color: cyan; padding: 10px; margin: 10px;">Get roots</button>
+        <button @onclick="ClearAll" style="background-color: cyan; padding: 10px; margin: 10px;">clear</button>
+    </div>
+
+    <div style="margin-top: 40px; border: 2px solid white; padding: 20px; display: inline-block;">
+        <h3>RESULT:</h3>
+        <p style="font-size: 1.5rem; color: #ADFF2F;">@resultMessage</p>
+    </div>
+
+</div>
+
+@code {
+    private double a;
+    private double b;
+    private double c;
+    private string resultMessage = "Waiting for input...";
+
+    private void CheckNature()
+    {
+        double d = (b * b) - (4 * a * c);
+        
+        if (d > 0) resultMessage = "Distinct Real Roots";
+        else if (d == 0) resultMessage = "Equal Real Roots";
+        else resultMessage = "Complex Roots";
+    }
+
+    private void GetRoots()
+    {
+        double d = (b * b) - (4 * a * c);
+        if (d >= 0)
+        {
+            double x1 = (-b + Math.Sqrt(d)) / (2 * a);
+            double x2 = (-b - Math.Sqrt(d)) / (2 * a);
+            resultMessage = $"x1 = {x1:F2}, x2 = {x2:F2}";
+        }
+        else
+        {
+            resultMessage = "Cannot show real roots (Complex)";
+        }
+    }
+
+    private void ClearAll()
+    {
+        a = 0; b = 0; c = 0;
+        resultMessage = "Cleared.";
+    }
+}
