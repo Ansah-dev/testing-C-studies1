@@ -1,0 +1,212 @@
+@page "/subnetting"
+@rendermode InteractiveServer
+
+<div style="background-color: #001a33; min-height: 100vh; color: white; padding: 40px 20px; font-family: 'Segoe UI', sans-serif;">
+
+    <h1 style="text-align: center; color: #00cfff; margin-bottom: 5px;">Class C Subnetting Calculator</h1>
+    <p style="text-align: center; color: #aaa; margin-bottom: 40px;">Project 2 — Type C Subnetting</p>
+
+    <!-- INPUT SECTION -->
+    <div style="max-width: 520px; margin: 0 auto; background: #002a4a; border: 1px solid #0077aa; border-radius: 10px; padding: 30px;">
+
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; margin-bottom: 6px; color: #00cfff;">Network Address (Class C)</label>
+            <input type="text" @bind="networkAddress" placeholder="e.g. 192.168.1.0"
+                   style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #0077aa; background: #001a33; color: white; font-size: 1rem;" />
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; margin-bottom: 6px; color: #00cfff;">Number of Subnets Required</label>
+            <input type="number" @bind="subnetsRequired" min="1" max="64"
+                   style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #0077aa; background: #001a33; color: white; font-size: 1rem;" />
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+            <button @onclick="Calculate"
+                    style="flex:1; padding: 12px; background: #00cfff; color: #001a33; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem;">
+                Calculate
+            </button>
+            <button @onclick="ClearAll"
+                    style="flex:1; padding: 12px; background: transparent; color: #ff6666; font-weight: bold; border: 2px solid #ff6666; border-radius: 6px; cursor: pointer; font-size: 1rem;">
+                Clear
+            </button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <p style="margin-top: 15px; color: #ff6666; text-align: center;">@errorMessage</p>
+        }
+    </div>
+
+    <!-- SUMMARY RESULTS -->
+    @if (showResults)
+    {
+        <div style="max-width: 520px; margin: 30px auto; background: #002a4a; border: 1px solid #00cfff; border-radius: 10px; padding: 25px;">
+            <h3 style="color: #00cfff; margin-bottom: 15px;">Summary</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 8px 0; color: #aaa;">Bits Borrowed</td>
+                    <td style="padding: 8px 0; color: white; text-align: right;">@bitsBorrowed</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #aaa;">Subnet Mask</td>
+                    <td style="padding: 8px 0; color: #00cfff; text-align: right; font-weight: bold;">@subnetMask</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #aaa;">CIDR Notation</td>
+                    <td style="padding: 8px 0; color: white; text-align: right;">/@cidr</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #aaa;">Total Subnets Created</td>
+                    <td style="padding: 8px 0; color: white; text-align: right;">@totalSubnets</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #aaa;">Hosts Per Subnet</td>
+                    <td style="padding: 8px 0; color: #adff2f; text-align: right; font-weight: bold;">@hostsPerSubnet</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #aaa;">Block Size (Increment)</td>
+                    <td style="padding: 8px 0; color: white; text-align: right;">@blockSize</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- SUBNET TABLE -->
+        <div style="max-width: 900px; margin: 0 auto 40px; overflow-x: auto;">
+            <h3 style="color: #00cfff; margin-bottom: 15px; text-align: center;">Subnet Table</h3>
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
+                <thead>
+                    <tr style="background: #003d66; color: #00cfff;">
+                        <th style="padding: 12px; border: 1px solid #0077aa; text-align: center;">#</th>
+                        <th style="padding: 12px; border: 1px solid #0077aa;">Subnet Address</th>
+                        <th style="padding: 12px; border: 1px solid #0077aa;">First Host</th>
+                        <th style="padding: 12px; border: 1px solid #0077aa;">Last Host</th>
+                        <th style="padding: 12px; border: 1px solid #0077aa;">Broadcast</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < subnetTable.Count; i++)
+                    {
+                        var row = subnetTable[i];
+                        var rowBg = i % 2 == 0 ? "#002a4a" : "#001e38";
+                        <tr style="background: @rowBg;">
+                            <td style="padding: 10px 12px; border: 1px solid #0077aa; text-align: center; color: #aaa;">@(i + 1)</td>
+                            <td style="padding: 10px 12px; border: 1px solid #0077aa; color: #ffffff; font-weight: bold;">@row.SubnetAddress</td>
+                            <td style="padding: 10px 12px; border: 1px solid #0077aa; color: #adff2f;">@row.FirstHost</td>
+                            <td style="padding: 10px 12px; border: 1px solid #0077aa; color: #adff2f;">@row.LastHost</td>
+                            <td style="padding: 10px 12px; border: 1px solid #0077aa; color: #ff9944;">@row.Broadcast</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private string networkAddress = "";
+    private int subnetsRequired = 2;
+    private string errorMessage = "";
+    private bool showResults = false;
+
+    private int bitsBorrowed;
+    private string subnetMask = "";
+    private int cidr;
+    private int totalSubnets;
+    private int hostsPerSubnet;
+    private int blockSize;
+
+    private List<SubnetRow> subnetTable = new();
+
+    private void Calculate()
+    {
+        errorMessage = "";
+        showResults = false;
+        subnetTable.Clear();
+
+            string[] parts = networkAddress.Trim().Split('.');
+        if (parts.Length != 4)
+        {
+            errorMessage = "Invalid IP address. Use format: 192.168.1.0";
+            return;
+        }
+
+        int[] octets = new int[4];
+        for (int i = 0; i < 4; i++)
+        {
+            if (!int.TryParse(parts[i], out octets[i]) || octets[i] < 0 || octets[i] > 255)
+            {
+                errorMessage = "Each octet must be a number between 0 and 255.";
+                return;
+            }
+        }
+
+        if (subnetsRequired < 1)
+        {
+            errorMessage = "Number of subnets must be at least 1.";
+            return;
+        }
+
+    
+        bitsBorrowed = 0;
+        int power = 1;
+        while (power < subnetsRequired)
+        {
+            bitsBorrowed++;
+            power = power * 2;
+        }
+
+        if (bitsBorrowed > 6)
+        {
+            errorMessage = "Too many subnets for a Class C address (max 64 subnets).";
+            return;
+        }
+
+        totalSubnets = power;
+        cidr = 24 + bitsBorrowed;
+        hostsPerSubnet = 256 / totalSubnets - 2;
+        blockSize = 256 / totalSubnets;
+
+    
+        int lastOctetMask = 256 - blockSize;
+        subnetMask = $"255.255.255.{lastOctetMask}";
+
+    
+        for (int s = 0; s < totalSubnets; s++)
+        {
+            int subnetOctet = s * blockSize;
+            int broadcastOctet = subnetOctet + blockSize - 1;
+            int firstHostOctet = subnetOctet + 1;
+            int lastHostOctet = broadcastOctet - 1;
+
+            string prefix = $"{octets[0]}.{octets[1]}.{octets[2]}";
+
+            subnetTable.Add(new SubnetRow
+            {
+                SubnetAddress = $"{prefix}.{subnetOctet}",
+                FirstHost = hostsPerSubnet > 0 ? $"{prefix}.{firstHostOctet}" : "N/A",
+                LastHost = hostsPerSubnet > 0 ? $"{prefix}.{lastHostOctet}" : "N/A",
+                Broadcast = $"{prefix}.{broadcastOctet}"
+            });
+        }
+
+        showResults = true;
+    }
+
+    private void ClearAll()
+    {
+        networkAddress = "";
+        subnetsRequired = 2;
+        errorMessage = "";
+        showResults = false;
+        subnetTable.Clear();
+    }
+
+    private class SubnetRow
+    {
+        public string SubnetAddress { get; set; } = "";
+        public string FirstHost { get; set; } = "";
+        public string LastHost { get; set; } = "";
+        public string Broadcast { get; set; } = "";
+    }
+}

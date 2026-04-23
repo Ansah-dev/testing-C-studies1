@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HND_Components")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+aff9967cc425c8399fb430e2bec9aaba33bbd4b5")]
 [assembly: System.Reflection.AssemblyProductAttribute("HND_Components")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HND_Components")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
