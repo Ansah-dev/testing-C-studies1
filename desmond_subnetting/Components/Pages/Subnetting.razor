@@ -1,236 +1,470 @@
 @page "/subnetting"
 @rendermode InteractiveServer
 
-<div class="subnet-container">
-    <h1>Class C Subnetting Calculator</h1>
-
-    <div class="input-section">
-        <div class="form-group">
-            <label>Network Address (Class C)</label>
-            <input type="text" @bind="networkAddress" placeholder="192.168.1.0" />
+<div class="subnetting-wrapper">
+    <div class="page-container">
+        <div class="header-section">
+            <div class="badge">IP SUBNET CALCULATOR</div>
+            <h1 class="main-title">Subnet <span class="gradient-text">with Confidence</span></h1>
+            <p class="subtitle">Enter any IP address and prefix length to instantly calculate network details, host ranges, and subnet masks.</p>
         </div>
 
-        <div class="form-group">
-            <label>Subnets Required</label>
-            <input type="number" @bind="subnetsRequired" min="1" max="64" />
+        <div class="input-card">
+            <div class="input-flex">
+                <div class="input-group ip-group">
+                    <label>IP ADDRESS</label>
+                    <input type="text" @bind="IpAddress" placeholder="e.g. 192.168.1.0" />
+                    <span class="helper-text">IPv4 dotted-decimal</span>
+                </div>
+                
+                <div class="slash-divider">/</div>
+                
+                <div class="input-group prefix-group">
+                    <label>PREFIX LENGTH</label>
+                    <input type="number" @bind="PrefixLength" min="0" max="32" placeholder="24" />
+                    <span class="helper-text">0 – 32</span>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-calculate" @onclick="Calculate">Calculate</button>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="error-msg">@errorMessage</div>
+            }
         </div>
 
-        <div class="button-group">
-            <button class="btn-calculate" @onclick="Calculate">Calculate</button>
-            <button class="btn-clear" @onclick="Clear">Clear</button>
-        </div>
-
-        @if (!string.IsNullOrEmpty(errorMessage))
+        @if (calculated)
         {
-            <div class="error-msg">@errorMessage</div>
+            <div class="results-card">
+                <h2>Calculated Results</h2>
+                <div class="results-grid">
+                    <div class="result-item">
+                        <span class="result-label">Network Address</span>
+                        <span class="result-value">@networkAddress</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Subnet Mask</span>
+                        <span class="result-value">@subnetMask</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Usable Host Range</span>
+                        <span class="result-value">@firstHost - @lastHost</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Broadcast Address</span>
+                        <span class="result-value">@broadcastAddress</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Total Hosts</span>
+                        <span class="result-value">@totalHosts</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Usable Hosts</span>
+                        <span class="result-value">@usableHosts</span>
+                    </div>
+                </div>
+            </div>
         }
-    </div>
 
-    @if (calculated)
-    {
-        <div class="summary-section">
-            <h3>Summary</h3>
-            <div class="summary-grid">
-                <div>Bits Borrowed: @bitsBorrowed</div>
-                <div>Subnet Mask: <strong>@subnetMask</strong></div>
-                <div>CIDR: /@cidr</div>
-                <div>Total Subnets: @totalSubnets</div>
-                <div>Hosts Per Subnet: <strong>@hostsPerSubnet</strong></div>
-                <div>Block Size: @blockSize</div>
+        <div class="reference-card">
+            <h2>Common Subnet Reference</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CIDR</th>
+                            <th>SUBNET MASK</th>
+                            <th>TOTAL HOSTS</th>
+                            <th>USABLE HOSTS</th>
+                            <th>COMMON USE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>/32</td><td>255.255.255.255</td><td>1</td><td>1</td><td>Single host</td></tr>
+                        <tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>2</td><td>Point-to-point link</td></tr>
+                        <tr><td>/29</td><td>255.255.255.248</td><td>8</td><td>6</td><td>Small LAN</td></tr>
+                        <tr><td>/28</td><td>255.255.255.240</td><td>16</td><td>14</td><td>Small office</td></tr>
+                        <tr><td>/27</td><td>255.255.255.224</td><td>32</td><td>30</td><td>Small network</td></tr>
+                        <tr><td>/26</td><td>255.255.255.192</td><td>64</td><td>62</td><td>Small branch</td></tr>
+                        <tr><td>/25</td><td>255.255.255.128</td><td>128</td><td>126</td><td>Medium branch</td></tr>
+                        <tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>254</td><td>Large branch / Home</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-
-        <div class="table-section">
-            <h3>Subnet Table</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Subnet Address</th>
-                        <th>First Host</th>
-                        <th>Last Host</th>
-                        <th>Broadcast</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (int i = 0; i < subnets.Count; i++)
-                    {
-                        var s = subnets[i];
-                        <tr>
-                            <td>@(i + 1)</td>
-                            <td><strong>@s.SubnetAddress</strong></td>
-                            <td>@s.FirstHost</td>
-                            <td>@s.LastHost</td>
-                            <td>@s.Broadcast</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+    </div>
 </div>
 
 <style>
-    .subnet-container {
-        font-family: Arial, sans-serif;
-        max-width: 800px;
+    .subnetting-wrapper {
+        --bg-color: #0f111a;
+        --card-bg: #1a1e2d;
+        --card-border: #2a2e40;
+        --text-primary: #ffffff;
+        --text-secondary: #8b949e;
+        --accent-color: #6366f1;
+        --accent-gradient: linear-gradient(90deg, #60a5fa, #a78bfa);
+        --input-bg: #0f111a;
+        
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        min-height: 100vh;
+    }
+
+    .page-container {
+        max-width: 900px;
         margin: 0 auto;
-        padding: 20px;
-        background-color: #f9f9f9;
-        border-radius: 8px;
+        padding: 60px 20px;
     }
-    .input-section, .summary-section, .table-section {
-        background: white;
-        padding: 20px;
+
+    .header-section {
+        text-align: center;
+        margin-bottom: 40px;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 6px 16px;
+        background-color: rgba(99, 102, 241, 0.1);
+        color: #818cf8;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
         margin-bottom: 20px;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
-    .form-group {
-        margin-bottom: 15px;
+
+    .main-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin: 0 0 15px 0;
+        line-height: 1.2;
     }
-    .form-group label {
+
+    .gradient-text {
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .input-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        animation: slideUp 0.6s ease-out;
+    }
+
+    .input-flex {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .input-group label {
         display: block;
-        margin-bottom: 5px;
-        font-weight: bold;
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
     }
-    .form-group input {
+
+    .input-group input {
+        background: var(--input-bg);
+        border: 1px solid var(--card-border);
+        color: var(--text-primary);
+        padding: 14px 16px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-family: monospace;
         width: 100%;
-        padding: 8px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
     }
-    .button-group button {
-        padding: 10px 15px;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-weight: bold;
+
+    .input-group input:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
     }
+
+    .helper-text {
+        display: block;
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        margin-top: 8px;
+    }
+
+    .ip-group {
+        flex: 3;
+    }
+
+    .slash-divider {
+        color: var(--text-secondary);
+        font-size: 2rem;
+        font-weight: 300;
+        padding-top: 25px;
+    }
+
+    .prefix-group {
+        flex: 1;
+    }
+
+    .button-group {
+        padding-top: 25px;
+    }
+
     .btn-calculate {
-        background: #007bff;
+        background: var(--accent-color);
         color: white;
-        margin-right: 10px;
+        border: none;
+        padding: 14px 30px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
     }
-    .btn-clear {
-        background: #dc3545;
-        color: white;
+
+    .btn-calculate:hover {
+        background: #4f46e5;
+        transform: translateY(-1px);
     }
+
     .error-msg {
-        color: red;
-        margin-top: 10px;
+        margin-top: 15px;
+        padding: 10px;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #f87171;
+        border-radius: 8px;
+        font-size: 0.9rem;
     }
-    .summary-grid {
+
+    .results-card, .reference-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .results-card h2, .reference-card h2 {
+        font-size: 1.25rem;
+        margin: 0 0 20px 0;
+        color: var(--text-primary);
+    }
+
+    .results-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
     }
-    table {
+
+    .result-item {
+        background: var(--bg-color);
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .result-label {
+        display: block;
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+
+    .result-value {
+        display: block;
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        font-family: monospace;
+        font-weight: 600;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .subnetting-wrapper table {
         width: 100%;
         border-collapse: collapse;
-    }
-    th, td {
-        padding: 10px;
-        border: 1px solid #ddd;
         text-align: left;
+        background: transparent;
     }
-    th {
-        background: #f2f2f2;
+
+    .subnetting-wrapper th {
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 15px;
+        border-bottom: 1px solid var(--card-border);
+        background: transparent;
+    }
+
+    .subnetting-wrapper td {
+        padding: 15px;
+        font-family: monospace;
+        font-size: 0.95rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        background: transparent;
+    }
+
+    .subnetting-wrapper tr:last-child td {
+        border-bottom: none;
+    }
+
+    .subnetting-wrapper td:last-child {
+        font-family: inherit;
+        color: var(--text-secondary);
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 600px) {
+        .input-flex {
+            flex-direction: column;
+        }
+        .slash-divider {
+            display: none;
+        }
+        .ip-group, .prefix-group, .button-group, .btn-calculate {
+            width: 100%;
+        }
+        .button-group {
+            padding-top: 10px;
+        }
     }
 </style>
 
 @code {
-    private string networkAddress = "";
-    private int subnetsRequired = 2;
+    private string IpAddress = "";
+    private int PrefixLength = 24;
     private string errorMessage = "";
     private bool calculated = false;
 
-    private int bitsBorrowed;
+    private string networkAddress = "";
     private string subnetMask = "";
-    private int cidr;
-    private int totalSubnets;
-    private int hostsPerSubnet;
-    private int blockSize;
-
-    private List<SubnetDetail> subnets = new();
+    private string broadcastAddress = "";
+    private string firstHost = "";
+    private string lastHost = "";
+    private ulong totalHosts = 0;
+    private ulong usableHosts = 0;
 
     private void Calculate()
     {
         errorMessage = "";
         calculated = false;
-        subnets.Clear();
 
-        var parts = networkAddress.Trim().Split('.');
+        var parts = IpAddress.Trim().Split('.');
         if (parts.Length != 4)
         {
-            errorMessage = "Invalid address format.";
+            errorMessage = "Invalid IP address format. Expected 4 octets separated by dots.";
             return;
         }
 
-        int[] octets = new int[4];
+        byte[] ipBytes = new byte[4];
         for (int i = 0; i < 4; i++)
         {
-            if (!int.TryParse(parts[i], out octets[i]) || octets[i] < 0 || octets[i] > 255)
+            if (!byte.TryParse(parts[i], out ipBytes[i]))
             {
-                errorMessage = "Invalid octet value.";
+                errorMessage = "Invalid octet value. Must be 0-255.";
                 return;
             }
         }
 
-        if (subnetsRequired < 1 || subnetsRequired > 64)
+        if (PrefixLength < 0 || PrefixLength > 32)
         {
-            errorMessage = "Subnets must be between 1 and 64 for Class C.";
+            errorMessage = "Prefix length must be between 0 and 32.";
             return;
         }
 
-        bitsBorrowed = 0;
-        int power = 1;
-        while (power < subnetsRequired)
+        uint ipAddr = (uint)((ipBytes[0] << 24) | (ipBytes[1] << 16) | (ipBytes[2] << 8) | ipBytes[3]);
+        uint mask = PrefixLength == 0 ? 0 : 0xFFFFFFFF << (32 - PrefixLength);
+        
+        uint network = ipAddr & mask;
+        uint broadcast = network | ~mask;
+
+        byte[] maskBytes = ToBytes(mask);
+        byte[] networkBytes = ToBytes(network);
+        byte[] broadcastBytes = ToBytes(broadcast);
+
+        subnetMask = $"{maskBytes[0]}.{maskBytes[1]}.{maskBytes[2]}.{maskBytes[3]}";
+        networkAddress = $"{networkBytes[0]}.{networkBytes[1]}.{networkBytes[2]}.{networkBytes[3]}";
+        broadcastAddress = $"{broadcastBytes[0]}.{broadcastBytes[1]}.{broadcastBytes[2]}.{broadcastBytes[3]}";
+
+        totalHosts = PrefixLength == 32 ? 1 : 1UL << (32 - PrefixLength);
+        
+        if (PrefixLength >= 31) 
         {
-            bitsBorrowed++;
-            power *= 2;
+            usableHosts = PrefixLength == 32 ? 1UL : 2UL;
+        } 
+        else 
+        {
+            usableHosts = totalHosts - 2;
         }
 
-        totalSubnets = power;
-        cidr = 24 + bitsBorrowed;
-        hostsPerSubnet = (256 / totalSubnets) - 2;
-        blockSize = 256 / totalSubnets;
-
-        subnetMask = $"255.255.255.{256 - blockSize}";
-
-        string baseIp = $"{octets[0]}.{octets[1]}.{octets[2]}";
-
-        for (int i = 0; i < totalSubnets; i++)
+        if (PrefixLength <= 30)
         {
-            int network = i * blockSize;
-            int broadcast = network + blockSize - 1;
-            
-            subnets.Add(new SubnetDetail
-            {
-                SubnetAddress = $"{baseIp}.{network}",
-                FirstHost = hostsPerSubnet > 0 ? $"{baseIp}.{network + 1}" : "N/A",
-                LastHost = hostsPerSubnet > 0 ? $"{baseIp}.{broadcast - 1}" : "N/A",
-                Broadcast = $"{baseIp}.{broadcast}"
-            });
+            uint first = network + 1;
+            uint last = broadcast - 1;
+            byte[] firstBytes = ToBytes(first);
+            byte[] lastBytes = ToBytes(last);
+            firstHost = $"{firstBytes[0]}.{firstBytes[1]}.{firstBytes[2]}.{firstBytes[3]}";
+            lastHost = $"{lastBytes[0]}.{lastBytes[1]}.{lastBytes[2]}.{lastBytes[3]}";
+        }
+        else if (PrefixLength == 32)
+        {
+             firstHost = networkAddress;
+             lastHost = networkAddress;
+        }
+        else if (PrefixLength == 31)
+        {
+             firstHost = networkAddress;
+             lastHost = broadcastAddress;
         }
 
         calculated = true;
     }
 
-    private void Clear()
+    private byte[] ToBytes(uint ip)
     {
-        networkAddress = "";
-        subnetsRequired = 2;
-        errorMessage = "";
-        calculated = false;
-        subnets.Clear();
-    }
-
-    private class SubnetDetail
-    {
-        public string SubnetAddress { get; set; } = "";
-        public string FirstHost { get; set; } = "";
-        public string LastHost { get; set; } = "";
-        public string Broadcast { get; set; } = "";
+        return new byte[] {
+            (byte)(ip >> 24),
+            (byte)(ip >> 16),
+            (byte)(ip >> 8),
+            (byte)ip
+        };
     }
 }

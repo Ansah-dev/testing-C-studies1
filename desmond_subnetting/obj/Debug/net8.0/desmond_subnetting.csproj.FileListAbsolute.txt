@@ -27,3 +27,4 @@
 /home/desmond/HND_Practice/HND_Components/desmond_subnetting/obj/Debug/net8.0/desmond_subnetting.pdb
 /home/desmond/HND_Practice/HND_Components/desmond_subnetting/obj/Debug/net8.0/desmond_subnetting.genruntimeconfig.cache
 /home/desmond/HND_Practice/HND_Components/desmond_subnetting/obj/Debug/net8.0/ref/desmond_subnetting.dll
+/home/desmond/HND_Practice/HND_Components/desmond_subnetting/obj/Debug/net8.0/desmond_subnetting.sourcelink.json

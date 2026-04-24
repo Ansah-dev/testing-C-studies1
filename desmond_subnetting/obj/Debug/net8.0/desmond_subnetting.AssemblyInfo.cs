@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("desmond_subnetting")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+aff9967cc425c8399fb430e2bec9aaba33bbd4b5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ec30cdd931f79b572b00c9ef833c2cd46fe1bc72")]
 [assembly: System.Reflection.AssemblyProductAttribute("desmond_subnetting")]
 [assembly: System.Reflection.AssemblyTitleAttribute("desmond_subnetting")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
